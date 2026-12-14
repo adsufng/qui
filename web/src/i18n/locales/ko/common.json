@@ -97,11 +97,24 @@
       "searchSummary": "결과: {{results}}, 일치: {{matches}}",
       "lookupSummary": "RED/OPS 조회: {{lookups}}"
     },
+    "workflow": {
+      "title": "워크플로 활동",
+      "note": "일반 신고를 보내려면 선택을 해제하세요. 로그에 관련 정보가 남아 있을 수 있습니다.",
+      "reasons": {
+        "timeout": "작업 시간이 초과되었습니다.",
+        "permissionDenied": "권한이 거부되었습니다.",
+        "noSpace": "디스크 공간이 부족합니다.",
+        "connectionRefused": "연결이 거부되었습니다.",
+        "programDisabled": "외부 프로그램이 비활성화되어 있습니다.",
+        "unknown": "추가 정보가 없습니다."
+      }
+    },
     "breakdown": {
       "title": "검색 상세",
       "note": "위 검색의 내용이며, 사유마다 거부된 릴리스 이름을 최대 5개까지 포함합니다."
     },
     "placeholders": {
+      "workflow": "워크플로가 어떻게 동작할 것으로 예상하셨나요?",
       "menu": "무슨 일이 일어났고 어떤 결과를 기대했나요?",
       "notice": "이 문제가 생겼을 때 무엇을 하고 있었나요?",
       "search": "어떤 인덱서에서 어떤 일치를 기대했나요?"

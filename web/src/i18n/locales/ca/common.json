@@ -98,11 +98,24 @@
       "searchSummary": "Resultats: {{results}}, coincidències: {{matches}}",
       "lookupSummary": "Consultes a RED/OPS: {{lookups}}"
     },
+    "workflow": {
+      "title": "Activitat del workflow",
+      "note": "Desmarca-la per enviar un informe general. Els registres encara poden contenir informació relacionada.",
+      "reasons": {
+        "timeout": "El temps d’espera de l’acció s’ha esgotat.",
+        "permissionDenied": "Permís denegat.",
+        "noSpace": "No hi ha prou espai al disc.",
+        "connectionRefused": "Connexió rebutjada.",
+        "programDisabled": "El programa extern està desactivat.",
+        "unknown": "No hi ha més detalls disponibles."
+      }
+    },
     "breakdown": {
       "title": "Detalls de la cerca",
       "note": "De la cerca de dalt, amb fins a 5 noms de llançament rebutjats per a cada motiu."
     },
     "placeholders": {
+      "workflow": "Què esperaves que fes el workflow?",
       "menu": "Què ha passat i què esperaves?",
       "notice": "Què estaves fent quan ha passat això?",
       "search": "Quina coincidència esperaves i en quin indexador?"

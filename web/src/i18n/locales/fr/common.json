@@ -98,11 +98,24 @@
       "searchSummary": "Résultats : {{results}}, correspondances : {{matches}}",
       "lookupSummary": "Requêtes RED/OPS : {{lookups}}"
     },
+    "workflow": {
+      "title": "Activité du workflow",
+      "note": "Décochez cette case pour envoyer un signalement général. Les journaux peuvent encore contenir des informations liées à cette activité.",
+      "reasons": {
+        "timeout": "Le délai d’attente de l’action est dépassé.",
+        "permissionDenied": "Accès refusé.",
+        "noSpace": "Espace disque insuffisant.",
+        "connectionRefused": "Connexion refusée.",
+        "programDisabled": "Le programme externe est désactivé.",
+        "unknown": "Aucun autre détail disponible."
+      }
+    },
     "breakdown": {
       "title": "Détails de la recherche",
       "note": "De la recherche ci-dessus, avec jusqu'à 5 noms de release rejetés pour chaque motif."
     },
     "placeholders": {
+      "workflow": "Que devait faire le workflow selon vous ?",
       "menu": "Que s'est-il passé et qu'attendiez-vous ?",
       "notice": "Que faisiez-vous quand cela s'est produit ?",
       "search": "Quelle correspondance attendiez-vous, et sur quel indexeur ?"

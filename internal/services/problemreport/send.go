@@ -67,6 +67,39 @@ type Report struct {
 	Search         any        `json:"search,omitempty"`
 	MatchPolicy    any        `json:"matchPolicy,omitempty"`
 	SearchScope    any        `json:"searchScope,omitempty"`
+	Workflow       *Workflow  `json:"workflow,omitempty"`
+}
+
+type Workflow struct {
+	Action    models.ActivityAction  `json:"action"`
+	Outcome   models.ActivityOutcome `json:"outcome"`
+	Scope     string                 `json:"scope"`
+	Count     *int                   `json:"count,omitempty"`
+	CreatedAt string                 `json:"createdAt"`
+	DryRun    bool                   `json:"dryRun"`
+	Reason    string                 `json:"reason,omitempty"`
+}
+
+func (w *Workflow) valid() bool {
+	if w == nil || (w.Scope != "global" && w.Scope != "instance") || (w.Count != nil && *w.Count < 0) {
+		return false
+	}
+	if _, err := time.Parse(time.RFC3339, w.CreatedAt); err != nil {
+		return false
+	}
+	switch w.Action {
+	case models.ActivityActionDeletedRatio, models.ActivityActionDeletedSeeding, models.ActivityActionDeletedUnregistered,
+		models.ActivityActionDeletedCondition, models.ActivityActionDeleteFailed, models.ActivityActionLimitFailed,
+		models.ActivityActionTagsChanged, models.ActivityActionCategoryChanged, models.ActivityActionSpeedLimitsChanged,
+		models.ActivityActionShareLimitsChanged, models.ActivityActionPaused, models.ActivityActionResumed,
+		models.ActivityActionRechecked, models.ActivityActionReannounced, models.ActivityActionMoved,
+		models.ActivityActionAutoManaged, models.ActivityActionExternalProgram, models.ActivityActionExportedToInstance,
+		models.ActivityActionTransferredToInstance, models.ActivityActionDryRunNoMatch, models.ActivityActionDeleteWaiting,
+		models.ActivityActionUnregisteredWaitStarted, models.ActivityActionUnregisteredWaitEnded, models.ActivityActionRuleSkipped:
+	default:
+		return false
+	}
+	return w.Outcome == models.ActivityOutcomeFailed || w.Outcome == models.ActivityOutcomeDryRun
 }
 
 type ReportLogs struct {
@@ -110,9 +143,9 @@ func validate(report Report, image *Image) error {
 		return fmt.Errorf("%w: the text is required", ErrInvalidRequest)
 	}
 	switch report.StartedFrom {
-	case StartedFromMenu, StartedFromNotice, StartedFromSearch:
+	case StartedFromMenu, StartedFromNotice, StartedFromSearch, StartedFromWorkflow:
 	default:
-		return fmt.Errorf("%w: startedFrom must be menu, notice or search", ErrInvalidRequest)
+		return fmt.Errorf("%w: startedFrom must be menu, notice, search or workflow", ErrInvalidRequest)
 	}
 	switch report.Logs.Scope {
 	case LogScopeWarnings, LogScopeAll, LogScopeNone:
@@ -225,6 +258,20 @@ func cleanReport(c cleaner, report Report) (Report, error) {
 	}
 	if report.StartedFrom != StartedFromSearch {
 		report.Search, report.MatchPolicy, report.SearchScope = nil, nil, nil
+	}
+	if report.StartedFrom != StartedFromWorkflow {
+		report.Workflow = nil
+	} else if !report.Workflow.valid() {
+		report.StartedFrom, report.Workflow = StartedFromMenu, nil
+	} else {
+		workflow := *report.Workflow
+		workflow.DryRun = workflow.Outcome == models.ActivityOutcomeDryRun
+		switch workflow.Reason {
+		case "", "timeout", "permissionDenied", "noSpace", "connectionRefused", "programDisabled":
+		default:
+			workflow.Reason = "unknown"
+		}
+		report.Workflow = &workflow
 	}
 	lines := make([]string, len(report.Logs.Lines))
 	for i, line := range report.Logs.Lines {

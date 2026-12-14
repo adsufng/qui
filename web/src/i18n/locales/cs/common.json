@@ -103,11 +103,24 @@
       "searchSummary": "Výsledky: {{results}}, shody: {{matches}}",
       "lookupSummary": "Dotazy na RED/OPS: {{lookups}}"
     },
+    "workflow": {
+      "title": "Aktivita postupu automatizace",
+      "note": "Zrušením zaškrtnutí odešlete obecné hlášení. Protokoly mohou stále obsahovat související informace.",
+      "reasons": {
+        "timeout": "Vypršel časový limit akce.",
+        "permissionDenied": "Přístup odepřen.",
+        "noSpace": "Nedostatek místa na disku.",
+        "connectionRefused": "Připojení odmítnuto.",
+        "programDisabled": "Externí program je vypnutý.",
+        "unknown": "Další podrobnosti nejsou k dispozici."
+      }
+    },
     "breakdown": {
       "title": "Podrobnosti hledání",
       "note": "Z hledání výše, s nejvýše 5 odmítnutými názvy vydání pro každý důvod."
     },
     "placeholders": {
+      "workflow": "Co měl podle vás postup automatizace udělat?",
       "menu": "Co se stalo a co jste očekávali?",
       "notice": "Co jste dělali, když se to stalo?",
       "search": "Jakou shodu jste očekávali a na kterém indexeru?"

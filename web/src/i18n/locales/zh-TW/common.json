@@ -97,11 +97,24 @@
       "searchSummary": "結果：{{results}}，符合：{{matches}}",
       "lookupSummary": "RED/OPS 查詢：{{lookups}}"
     },
+    "workflow": {
+      "title": "工作流活動",
+      "note": "取消勾選即可傳送一般回報。記錄中可能仍含有相關資訊。",
+      "reasons": {
+        "timeout": "操作逾時。",
+        "permissionDenied": "權限不足。",
+        "noSpace": "磁碟空間不足。",
+        "connectionRefused": "連線遭拒。",
+        "programDisabled": "外部程式已停用。",
+        "unknown": "沒有更多詳細資訊。"
+      }
+    },
     "breakdown": {
       "title": "搜尋詳情",
       "note": "來自上方的搜尋，每個原因最多包含 5 個被拒絕的發行名稱。"
     },
     "placeholders": {
+      "workflow": "你原本預期工作流會執行什麼操作？",
       "menu": "發生了什麼？你原本預期是什麼結果？",
       "notice": "發生這件事時你正在做什麼？",
       "search": "你預期符合哪一筆結果，以及在哪個索引器上？"

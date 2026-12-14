@@ -98,11 +98,24 @@
       "searchSummary": "Ergebnisse: {{results}}, Treffer: {{matches}}",
       "lookupSummary": "RED/OPS-Abfragen: {{lookups}}"
     },
+    "workflow": {
+      "title": "Workflow-Aktivität",
+      "note": "Entferne das Häkchen für eine allgemeine Meldung. Die Logs können weiterhin zugehörige Informationen enthalten.",
+      "reasons": {
+        "timeout": "Zeitüberschreitung bei der Aktion.",
+        "permissionDenied": "Zugriff verweigert.",
+        "noSpace": "Nicht genug Speicherplatz.",
+        "connectionRefused": "Verbindung abgelehnt.",
+        "programDisabled": "Das externe Programm ist deaktiviert.",
+        "unknown": "Keine weiteren Details verfügbar."
+      }
+    },
     "breakdown": {
       "title": "Suchdetails",
       "note": "Aus der Suche oben, mit bis zu 5 abgelehnten Release-Namen je Grund."
     },
     "placeholders": {
+      "workflow": "Was sollte der Workflow deiner Erwartung nach tun?",
       "menu": "Was ist passiert und was hast du erwartet?",
       "notice": "Was hast du getan, als das passiert ist?",
       "search": "Welchen Treffer hast du erwartet und auf welchem Indexer?"

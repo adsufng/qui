@@ -8,6 +8,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { HttpResponse, http } from "msw"
 import { afterEach, beforeAll, describe, expect, it } from "vitest"
 
+import { ActivityReportButton } from "@/components/problem-reports/ActivityReportButton"
 import { _resetProblemReportDraftForTests, updateProblemReportDraft } from "@/components/problem-reports/draft"
 import { closeProblemReport, openProblemReport } from "@/components/problem-reports/open"
 import { ProblemReportDialogRoot } from "@/components/problem-reports/ProblemReportDialog"
@@ -17,7 +18,8 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import "@/i18n"
 import { BRRBIN_URL, sentReportList } from "@/test/brrbin"
 import { server } from "@/test/msw/server"
-import type { CrossSeedSearchDecisionTrace, ProblemReportFacts, ProblemReportPayload, SystemNotice } from "@/types"
+import { stubPhone } from "@/test/stubPhone"
+import type { AutomationActivity, CrossSeedSearchDecisionTrace, ProblemReportFacts, ProblemReportPayload, SystemNotice } from "@/types"
 
 const recording: SystemNotice = { kind: "recording_stopped", severity: "error", dismissible: false, cause: "disk full at /data", openedAt: "2026-11-19T08:30:00Z" }
 const lowDisk: SystemNotice = { kind: "low_disk", severity: "warning", dismissible: true, cause: "5% free", openedAt: "2026-11-19T07:00:00Z" }
@@ -86,12 +88,13 @@ function serve(served: ProblemReportFacts = facts, answers: Response[] = []) {
   return { factsQueries, reports }
 }
 
-function mount(notice?: SystemNotice) {
+function mount(notice?: SystemNotice, activity?: AutomationActivity, expired = false) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } } })
   render(
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         {notice && <SystemNoticeDetail notice={notice} />}
+        {activity && <ActivityReportButton activity={activity} expired={expired} inDialog={expired} />}
         <ProblemReportDialogRoot />
       </TooltipProvider>
     </QueryClientProvider>
@@ -133,6 +136,84 @@ afterEach(() => {
   act(() => closeProblemReport())
   localStorage.clear()
   _resetProblemReportDraftForTests()
+})
+
+describe("Report a workflow activity", () => {
+  const activity: AutomationActivity = {
+    id: 12, instanceId: 2, action: "external_program", outcome: "failed", createdAt: "2026-12-01T12:00:00Z",
+    hash: "private-hash", torrentName: "private-torrent", trackerDomain: "private.invalid", ruleName: "private-rule",
+    reason: "private-program --name private-torrent /private/path: permission denied",
+    details: { programName: "private-program", added: { "private-tag": 1 }, paths: { "/private/path": 1 } },
+  }
+
+  it("previews and sends only a safe summary of a failed instance action and restores focus", async () => {
+    const { reports, factsQueries } = serve()
+    mount(undefined, activity)
+    const button = await screen.findByRole("button", { name: "Report this" })
+    button.focus()
+    fireEvent.click(button)
+    await screen.findByRole("checkbox", { name: "Workflow activity" })
+    const dialog = screen.getByRole("dialog")
+    expect(dialog.textContent).toContain("External program · Failed")
+    expect(dialog.textContent).toContain("Instance · 1 torrent")
+    expect(dialog.textContent).toContain("Permission denied.")
+    expect(dialog.textContent).not.toContain("private-")
+    expect(factsQueries.map(query => query.toString())).toEqual(["startedFrom=workflow"])
+    expect(reports).toHaveLength(0)
+    await send("The program did not start")
+    expect(reports[0].startedFrom).toBe("workflow")
+    expect(reports[0].workflow).toEqual({
+      action: "external_program", outcome: "failed", scope: "instance", count: 1,
+      createdAt: "2026-12-01T12:00:00.000Z", dryRun: false, reason: "permissionDenied",
+    })
+    await waitFor(() => expect(document.activeElement).toBe(button))
+  })
+
+  it("removes a Global workflow from both the phone preview and the delivered report", async () => {
+    stubPhone("upright")
+    const { reports } = serve()
+    mount(undefined, { ...activity, ruleGlobal: true, details: { count: 3 } })
+    fireEvent.click(await screen.findByRole("button", { name: "Report this" }))
+    const toggle = await screen.findByRole("checkbox", { name: "Workflow activity" })
+    const dialog = screen.getByRole("dialog")
+    expect(dialog.getAttribute("data-slot")).toBe("sheet-content")
+    expect(dialog.textContent).toContain("Global · 3 torrents")
+    fireEvent.click(toggle)
+    expect(dialog.textContent).not.toContain("External program")
+    expect(dialog.textContent).not.toContain("Permission denied.")
+    await send("I expected a different result")
+    expect(reports[0].startedFrom).toBe("menu")
+    expect(reports[0]).not.toHaveProperty("workflow")
+  })
+
+  it("offers a no-match dry run only through More actions and preserves a zero count", async () => {
+    const { reports } = serve()
+    mount(undefined, { ...activity, action: "dry_run_no_match", outcome: "dry-run", hash: "", reason: undefined })
+    const more = await screen.findByRole("button", { name: "More actions" })
+    expect(screen.queryByRole("button", { name: "Report this" })).toBeNull()
+    expect(screen.queryByRole("dialog")).toBeNull()
+    more.focus()
+    fireEvent.keyDown(more, { key: "Enter" })
+    const item = await screen.findByRole("menuitem", { name: "Report this" })
+    item.focus()
+    fireEvent.keyDown(item, { key: "Enter" })
+    await screen.findByRole("checkbox", { name: "Workflow activity" })
+    expect(screen.getByRole("dialog").textContent).toContain("0 torrents")
+    await send("Why did nothing match?")
+    expect(reports[0].workflow).toMatchObject({ action: "dry_run_no_match", outcome: "dry-run", dryRun: true, count: 0 })
+    await waitFor(() => expect(document.activeElement).toBe(more))
+  })
+
+  it("still sends a general report when the activity has expired", async () => {
+    const { reports } = serve()
+    mount(undefined, activity, true)
+    fireEvent.click(await screen.findByRole("button", { name: "Report a problem" }))
+    await screen.findByRole("combobox", { name: "Log lines to include" })
+    expect(screen.queryByRole("checkbox", { name: "Workflow activity" })).toBeNull()
+    await send("I cannot see the activity")
+    expect(reports[0].startedFrom).toBe("menu")
+    expect(reports[0]).not.toHaveProperty("workflow")
+  })
 })
 
 describe("Report this on a System notice", () => {

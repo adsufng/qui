@@ -6,6 +6,7 @@
 import { ResponsiveDialog } from "@/components/kit/ResponsiveDialog"
 import { SectionError } from "@/components/kit/Section"
 import { TablePlaceholder } from "@/components/kit/Placeholder"
+import { ActivityReportButton } from "@/components/problem-reports/ActivityReportButton"
 import { CopyButton } from "@/components/ui/copy-button"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -125,6 +126,9 @@ export function AutomationActivityRunDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={displayTitle}
+      headerAction={activity.outcome === "dry-run" || activity.outcome === "failed" ? (
+        <ActivityReportButton activity={activity} inDialog total={runQuery.data?.pages.at(-1)?.total} expired={notAvailable} />
+      ) : undefined}
       description={(
         <>
           {formatISOTimestamp(activity.createdAt)} - {t("preferences.activityRunDialog.torrentCount", { count: total })}

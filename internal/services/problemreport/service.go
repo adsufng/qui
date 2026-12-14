@@ -23,9 +23,10 @@ import (
 )
 
 const (
-	StartedFromMenu   = "menu"
-	StartedFromNotice = "notice"
-	StartedFromSearch = "search"
+	StartedFromMenu     = "menu"
+	StartedFromNotice   = "notice"
+	StartedFromSearch   = "search"
+	StartedFromWorkflow = "workflow"
 )
 
 const (
@@ -145,7 +146,7 @@ func withoutUserinfo(raw string) string {
 
 func (s *Service) Facts(ctx context.Context, req FactsRequest) (*Facts, error) {
 	switch req.StartedFrom {
-	case StartedFromMenu, StartedFromNotice:
+	case StartedFromMenu, StartedFromNotice, StartedFromWorkflow:
 	case StartedFromSearch:
 		if req.InstanceID <= 0 || req.Hash == "" {
 			return nil, fmt.Errorf("%w: a search report needs instanceId and hash", ErrInvalidRequest)
@@ -154,7 +155,7 @@ func (s *Service) Facts(ctx context.Context, req FactsRequest) (*Facts, error) {
 			return nil, fmt.Errorf("%w: cross-seed is not set up", ErrInvalidRequest)
 		}
 	default:
-		return nil, fmt.Errorf("%w: startedFrom must be menu, notice or search", ErrInvalidRequest)
+		return nil, fmt.Errorf("%w: startedFrom must be menu, notice, search or workflow", ErrInvalidRequest)
 	}
 
 	c, err := s.cleaner(ctx)

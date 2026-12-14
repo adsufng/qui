@@ -20,6 +20,7 @@ import {
 } from "@/components/problem-reports/draft"
 import { FactsPlaceholder } from "@/components/kit/Placeholder"
 import { ResponsiveDialog } from "@/components/kit/ResponsiveDialog"
+import { useReturnFocus } from "@/components/kit/use-return-focus"
 import { problemReportFactsQuery, useWarmProblemReport } from "@/components/problem-reports/facts"
 import { closeProblemReport, openProblemReport, showProblemReportView, useProblemReportOpenState } from "@/components/problem-reports/open"
 import { Refusal, ReportsOffNotice } from "@/components/problem-reports/Refusal"
@@ -142,6 +143,7 @@ function ProblemReportComposerDialog({ open, subject, sent, wide }: { open: bool
   const [subjectKept, setSubjectKept] = useState(true)
   const [uploaded, setUploaded] = useState(0)
   const textRef = useRef<HTMLTextAreaElement>(null)
+  const returnFocus = useReturnFocus()
 
   const backToReport = () => {
     flushSync(() => showProblemReportView("compose"))
@@ -175,11 +177,12 @@ function ProblemReportComposerDialog({ open, subject, sent, wide }: { open: bool
   const sentReports = useSentReports(open)
   const image = useReportImage(senderControls.sender?.anonymous === false, sendMutation.isPending)
 
-  const infoSaysOff = useQuery({ ...applicationInfoQuery, enabled: false }).data?.problemReports === false
+  const info = useQuery({ ...applicationInfoQuery, enabled: false }).data
+  const infoSaysOff = info && (!info.problemReports || !info.experimentalFeatures.includes("problemReports"))
   const reportsOff = infoSaysOff || [sendMutation.error, factsQuery.error, senderControls.signIn.phase === "failed" ? senderControls.signIn.error : null].some(isReportsOff)
 
   const facts = factsQuery.data
-  const canSend = facts !== undefined && text.trim() !== "" && !sendMutation.isPending && image.state.phase !== "reading"
+  const canSend = !reportsOff && facts !== undefined && text.trim() !== "" && !sendMutation.isPending && image.state.phase !== "reading"
   const send = () => {
     if (!canSend) return
     setUploaded(0)
@@ -189,7 +192,7 @@ function ProblemReportComposerDialog({ open, subject, sent, wide }: { open: bool
   const setText = (next: string) => updateProblemReportDraft({ text: next })
   const setLogScope = (next: ProblemReportLogScope) => updateProblemReportDraft({ logScope: next })
   const startedFrom = facts ? subjectReport(subject, subjectKept, facts).startedFrom : subject.startedFrom
-  const keep = { subject, kept: subjectKept, onKeptChange: setSubjectKept, disabled: sendMutation.isPending }
+  const keep = { subject, kept: subjectKept && !reportsOff, onKeptChange: setSubjectKept, disabled: sendMutation.isPending || reportsOff }
   const report: Report = { startedFrom, keep, text, setText, logScope, setLogScope, facts, browser, failed, sending: sendMutation.isPending, send, textRef }
   const notes = reportsOff ? <ReportsOffNotice /> : (
     <>
@@ -227,6 +230,8 @@ function ProblemReportComposerDialog({ open, subject, sent, wide }: { open: bool
       bodyScroll={wide && !sent ? "none" : "auto"}
       open={open}
       onOpenChange={(next) => !next && closeProblemReport()}
+      onOpenAutoFocus={returnFocus.remember}
+      onCloseAutoFocus={returnFocus.restore}
       headerStart={<MessageSquareWarning className="size-4 shrink-0 text-muted-foreground" />}
       title={sent ? t("problemReports.sentReports.title") : t("problemReports.reportProblem")}
       description={sent ? t("problemReports.sentReports.subtitle") : t("problemReports.subtitle")}
@@ -237,7 +242,7 @@ function ProblemReportComposerDialog({ open, subject, sent, wide }: { open: bool
       ) : wide ? (
         <div tabIndex={-1} {...image.zone} className="grid h-[min(38rem,68dvh)] min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,25rem)] overflow-hidden border-t outline-none xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]">
           <div className="flex min-h-0 flex-col gap-3 overflow-y-auto pr-4 pt-4">
-            <SubjectBlock subject={subject} kept={subjectKept} facts={facts} />
+            <SubjectBlock subject={subject} kept={keep.kept} facts={facts} />
             <ReportText report={report} className="min-h-32 flex-1" />
             <ReportImageField controls={image} anonymous={senderControls.sender?.anonymous === true} />
             {notes}
@@ -246,7 +251,7 @@ function ProblemReportComposerDialog({ open, subject, sent, wide }: { open: bool
         </div>
       ) : (
         <div tabIndex={-1} {...image.zone} className="space-y-3 outline-none">
-          <SubjectBlock subject={subject} kept={subjectKept} facts={facts} />
+          <SubjectBlock subject={subject} kept={keep.kept} facts={facts} />
           <ReportText report={report} className="min-h-24" />
           <ReportImageField controls={image} anonymous={senderControls.sender?.anonymous === true} />
           <SentWithIt report={report} loading={factsQuery.isPending} />
@@ -277,7 +282,7 @@ function ReportText({ report, className }: { report: Report; className?: string 
   return (
     <Textarea
       ref={report.textRef}
-      autoFocus
+      autoFocus={report.keep.subject.startedFrom !== "workflow"}
       required
       aria-label={t("problemReports.textLabel")}
       value={report.text}

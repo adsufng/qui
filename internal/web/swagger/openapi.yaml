@@ -9268,7 +9268,7 @@ paths:
           required: true
           schema:
             type: string
-            enum: [menu, notice, search]
+            enum: [menu, notice, search, workflow]
           description: Where the report starts.
         - name: instanceId
           in: query
@@ -9351,7 +9351,11 @@ paths:
               properties:
                 report:
                   type: string
-                  description: The report as JSON, with submissionId, text, startedFrom, the facts, browser, failedRequests, logs, and for a search search, matchPolicy, and searchScope.
+                  description: >-
+                    The report as JSON, with submissionId, text, startedFrom, the facts, browser, failedRequests and logs.
+                    A search can include search, matchPolicy and searchScope. A workflow can include a workflow summary
+                    with action, outcome, scope (global or instance), optional count, createdAt, dryRun and an optional
+                    reason code. Omit workflow and use startedFrom=menu to leave the activity out.
                 image:
                   type: string
                   format: binary

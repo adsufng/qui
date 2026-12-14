@@ -14,7 +14,7 @@ import { useDateTimeFormatters } from "@/hooks/useDateTimeFormatters"
 import { useSystemNoticeDescription } from "@/hooks/useSystemNoticeDescription"
 import { formatRelativeTime } from "@/lib/dateTimeUtils"
 import { cn } from "@/lib/utils"
-import type { ProblemReportFacts, ProblemReportSearchSubject, ProblemReportSubject, SystemNotice } from "@/types"
+import type { ProblemReportFacts, ProblemReportSearchSubject, ProblemReportSubject, ProblemReportWorkflow, SystemNotice } from "@/types"
 
 export function CauseBox({ value, copyLabel, scroll }: { value: string; copyLabel: string; scroll?: boolean }) {
   return (
@@ -48,9 +48,27 @@ export function SubjectBlock({ subject, kept, facts }: { subject: ProblemReportS
       return null
     case "notice":
       return <NoticeSubject notice={subject.notice} cause={facts?.notices.find((notice) => notice.kind === subject.notice.kind)?.cause ?? subject.notice.cause} kept={kept} />
+    case "workflow":
+      return kept ? <WorkflowSubject workflow={subject.workflow} /> : null
     case "search":
       return <SearchSubject search={subject.search} />
   }
+}
+
+function WorkflowSubject({ workflow }: { workflow: ProblemReportWorkflow }) {
+  const { t } = useTranslation("common")
+  const { formatISOTimestamp } = useDateTimeFormatters()
+  const outcome = workflow.dryRun ? t("instances:preferences.workflowsOverview.dryRun") : t("instances:preferences.workflowsOverview.outcomeFailed")
+  const scope = workflow.scope === "global" ? t("instances:preferences.workflowsOverview.global.title") : t("instances:preferences.dialog.tabs.instance")
+  const count = workflow.count === undefined ? undefined : t("instances:preferences.activityRunDialog.torrentCount", { count: workflow.count })
+
+  return (
+    <div className="space-y-1 [overflow-wrap:anywhere]">
+      <p className="text-13 font-medium leading-snug">{t(`instances:preferences.activityRunDialog.actionLabels.${workflow.action}`)} · {outcome}</p>
+      <p className="text-xs text-muted-foreground">{[scope, count, formatISOTimestamp(workflow.createdAt)].filter(Boolean).join(" · ")}</p>
+      {workflow.reason && <p className="text-xs">{t(`problemReports.workflow.reasons.${workflow.reason}`)}</p>}
+    </div>
+  )
 }
 
 function NoticeSubject({ notice, cause, kept }: { notice: SystemNotice; cause: string; kept: boolean }) {
@@ -99,6 +117,9 @@ export interface SubjectPartProps {
 
 function usePartText(subject: ProblemReportSubject) {
   const { t } = useTranslation("common")
+  if (subject.startedFrom === "workflow") {
+    return { id: "problem-report-workflow", title: t("problemReports.workflow.title"), note: t("problemReports.workflow.note") }
+  }
   return subject.startedFrom === "search"
     ? { id: "problem-report-breakdown", title: t("problemReports.breakdown.title"), note: t("problemReports.breakdown.note") }
     : { id: "problem-report-notice", title: t("problemReports.subject.notice"), note: t("problemReports.subject.noticeNote") }
@@ -144,6 +165,7 @@ export function SubjectToggle(props: SubjectPartProps) {
         <KeepSwitch {...props} />
         {breakdown !== undefined && <Disclose open={open && props.kept} onClick={() => setOpen(!open)} label={t("problemReports.view")} disabled={!props.kept} />}
       </div>
+      {props.subject.startedFrom === "workflow" && <p className="text-xs text-muted-foreground">{t("problemReports.workflow.note")}</p>}
       {breakdown !== undefined && open && props.kept && <CauseBox value={breakdown} copyLabel={t("problemReports.breakdown.title")} scroll />}
     </>
   )

@@ -475,6 +475,42 @@ func TestProblemReportSendLogScopes(t *testing.T) {
 	assert.Equal(t, big[len(big)-1], sentLines[len(sentLines)-1], "the newest line stays")
 }
 
+func TestProblemReportWorkflow(t *testing.T) {
+	for _, tc := range []struct {
+		name, from, action, wantFrom string
+	}{
+		{"selected", "workflow", "dry_run_no_match", "workflow"},
+		{"excluded", "menu", "dry_run_no_match", "menu"},
+		{"unknown action", "workflow", "private program arguments", "menu"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rig := newReportRig(t, reportRigOptions{})
+			status, facts := rig.facts("startedFrom=workflow")
+			require.Equal(t, http.StatusOK, status)
+			assert.Empty(t, rig.fake.Requests())
+			report := menuReport("I expected a match", facts, "none", nil)
+			report["startedFrom"] = tc.from
+			report["workflow"] = map[string]any{
+				"action": tc.action, "outcome": "dry-run", "scope": "global", "count": 0,
+				"createdAt": "2026-12-01T12:00:00Z", "reason": "private path and arguments",
+				"ruleName": "private rule", "items": []string{"private torrent"},
+			}
+			status, answer := rig.send(report, nil)
+			require.Equal(t, http.StatusCreated, status, answer)
+			sent := rig.sentReport()
+			assert.Equal(t, tc.wantFrom, sent["startedFrom"])
+			if tc.wantFrom == "menu" {
+				assert.NotContains(t, sent, "workflow")
+				return
+			}
+			assert.Equal(t, map[string]any{
+				"action": tc.action, "outcome": "dry-run", "scope": "global", "count": float64(0),
+				"createdAt": "2026-12-01T12:00:00Z", "dryRun": true, "reason": "unknown",
+			}, sent["workflow"])
+		})
+	}
+}
+
 func TestProblemReportSearch(t *testing.T) {
 	rig := newReportRig(t, reportRigOptions{})
 	instances, err := models.NewInstanceStore(rig.db, []byte("01234567890123456789012345678901"))

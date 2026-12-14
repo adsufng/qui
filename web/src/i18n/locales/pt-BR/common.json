@@ -98,11 +98,24 @@
       "searchSummary": "Resultados: {{results}}, correspondências: {{matches}}",
       "lookupSummary": "Consultas ao RED/OPS: {{lookups}}"
     },
+    "workflow": {
+      "title": "Atividade do workflow",
+      "note": "Desmarque para enviar um relato geral. Os logs ainda podem conter informações relacionadas.",
+      "reasons": {
+        "timeout": "O tempo limite da ação foi excedido.",
+        "permissionDenied": "Permissão negada.",
+        "noSpace": "Espaço em disco insuficiente.",
+        "connectionRefused": "Conexão recusada.",
+        "programDisabled": "O programa externo está desativado.",
+        "unknown": "Não há mais detalhes disponíveis."
+      }
+    },
     "breakdown": {
       "title": "Detalhes da busca",
       "note": "Da busca acima, com até 5 nomes de release rejeitados para cada motivo."
     },
     "placeholders": {
+      "workflow": "O que você esperava que o workflow fizesse?",
       "menu": "O que aconteceu e o que você esperava?",
       "notice": "O que você estava fazendo quando isso aconteceu?",
       "search": "Qual correspondência você esperava e em qual indexador?"

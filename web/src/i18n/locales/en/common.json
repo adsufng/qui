@@ -98,11 +98,24 @@
       "searchSummary": "Results: {{results}}, matches: {{matches}}",
       "lookupSummary": "RED/OPS lookups: {{lookups}}"
     },
+    "workflow": {
+      "title": "Workflow activity",
+      "note": "Leave this out to send a general report. Logs may still contain related information.",
+      "reasons": {
+        "timeout": "The action timed out.",
+        "permissionDenied": "Permission denied.",
+        "noSpace": "Not enough disk space.",
+        "connectionRefused": "Connection refused.",
+        "programDisabled": "The external program is disabled.",
+        "unknown": "No further details available."
+      }
+    },
     "breakdown": {
       "title": "Search details",
       "note": "From the search above, with up to 5 rejected release names for each reason."
     },
     "placeholders": {
+      "workflow": "What did you expect the workflow to do?",
       "menu": "What happened, and what did you expect?",
       "notice": "What were you doing when this happened?",
       "search": "Which match did you expect, and on which indexer?"

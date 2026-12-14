@@ -9,6 +9,7 @@ import { ListPlaceholder } from "@/components/kit/Placeholder"
 import { SectionError } from "@/components/kit/Section"
 import { usePendingIds } from "@/components/kit/use-pending-ids"
 import { useListFilter, type ListFilterState } from "@/components/kit/use-list-filter"
+import { ActivityReportButton } from "@/components/problem-reports/ActivityReportButton"
 import { getRuleSkipReason } from "@/components/query-builder/constants"
 import { CopyButton } from "@/components/ui/copy-button"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
@@ -1118,6 +1119,9 @@ export function WorkflowsOverview() {
                                         <span className="text-muted-foreground/40">·</span>
                                       )}
                                       <span>{formatISOTimestamp(event.createdAt)}</span>
+                                      {!canOpenRun && (event.outcome === "failed" || event.outcome === "dry-run") && (
+                                        <ActivityReportButton activity={event} />
+                                      )}
                                     </div>
 
                                     {event.reason && event.outcome === "failed" && (

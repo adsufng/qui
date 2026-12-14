@@ -4,6 +4,7 @@
  */
 
 import type { SystemNotice } from "./app"
+import type { AutomationActivityAction } from "./closed-sets.generated"
 import type {
   CrossSeedGazelleLookup,
   CrossSeedGazelleLookupReason,
@@ -39,7 +40,17 @@ export interface ProblemReportSearchScope {
   gazelleSites: { site: string; status: CrossSeedGazelleLookupStatus; reason?: CrossSeedGazelleLookupReason | "disabled" | "no_api_key" }[]
 }
 
-export type ProblemReportStartedFrom = "menu" | "notice" | "search"
+export type ProblemReportStartedFrom = "menu" | "notice" | "search" | "workflow"
+
+export interface ProblemReportWorkflow {
+  action: AutomationActivityAction
+  outcome: "failed" | "dry-run"
+  scope: "global" | "instance"
+  count?: number
+  createdAt: string
+  dryRun: boolean
+  reason?: "timeout" | "permissionDenied" | "noSpace" | "connectionRefused" | "programDisabled" | "unknown"
+}
 
 export interface ProblemReportSearch {
   trace?: CrossSeedSearchDecisionTrace
@@ -62,6 +73,7 @@ export type ProblemReportSearchInputs = Pick<ProblemReportSearchSubject, "instan
 export type ProblemReportSubject =
   | { startedFrom: "menu" }
   | { startedFrom: "notice"; notice: SystemNotice }
+  | { startedFrom: "workflow"; workflow: ProblemReportWorkflow }
   | { startedFrom: "search"; search: ProblemReportSearchSubject }
 
 export type ProblemReportLogScope = "warnings" | "all" | "none"
@@ -122,6 +134,7 @@ export interface ProblemReportPayload {
   browser: ProblemReportBrowserFacts
   failedRequests: unknown[]
   logs: { scope: ProblemReportLogScope; lines: string[] }
+  workflow?: ProblemReportWorkflow
   search?: ProblemReportSearch
   matchPolicy?: ProblemReportMatchPolicy
   searchScope?: ProblemReportSearchScope

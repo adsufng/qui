@@ -11,6 +11,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 
 import { _resetFeatureNoticesForTests, seenKey } from "@/components/feature-notice/due-notice"
 import { FEATURE_NOTICES } from "@/components/feature-notice/notices"
+import { ActivityReportButton } from "@/components/problem-reports/ActivityReportButton"
 import { _resetProblemReportDraftForTests } from "@/components/problem-reports/draft"
 import { closeProblemReport, openProblemReport, readProblemReportOpenState } from "@/components/problem-reports/open"
 import { ProblemReportDialogRoot, ProblemReportMenuItem } from "@/components/problem-reports/ProblemReportDialog"
@@ -124,6 +125,12 @@ const entryPoints: EntryPoint[] = [
     node: <SystemNoticeDetail notice={notice} />,
     find: () => screen.queryByRole("button", { name: "Report this" }),
     subject: { startedFrom: "notice", notice },
+  },
+  {
+    name: "Report this on a failed workflow action",
+    node: <ActivityReportButton activity={{ id: 3, instanceId: 1, hash: "abc", action: "delete_failed", outcome: "failed", createdAt: "2026-12-01T12:00:00Z" }} />,
+    find: () => screen.queryByRole("button", { name: "Report this" }),
+    subject: { startedFrom: "workflow", workflow: { action: "delete_failed", outcome: "failed", scope: "instance", count: 1, createdAt: "2026-12-01T12:00:00.000Z", dryRun: false } },
   },
   {
     name: "the Feature notice",

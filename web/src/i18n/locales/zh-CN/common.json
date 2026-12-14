@@ -97,11 +97,24 @@
       "searchSummary": "结果：{{results}}，匹配：{{matches}}",
       "lookupSummary": "RED/OPS 查询：{{lookups}}"
     },
+    "workflow": {
+      "title": "工作流活动",
+      "note": "取消勾选即可发送普通报告。日志中可能仍含有相关信息。",
+      "reasons": {
+        "timeout": "操作超时。",
+        "permissionDenied": "权限不足。",
+        "noSpace": "磁盘空间不足。",
+        "connectionRefused": "连接被拒绝。",
+        "programDisabled": "外部程序已禁用。",
+        "unknown": "没有更多详情。"
+      }
+    },
     "breakdown": {
       "title": "搜索详情",
       "note": "来自上方的搜索，每个原因最多包含 5 个被拒绝的发布名称。"
     },
     "placeholders": {
+      "workflow": "你原本预期工作流会执行什么操作？",
       "menu": "发生了什么？你原本预期是什么结果？",
       "notice": "发生这件事时你正在做什么？",
       "search": "你预期匹配哪条结果，以及在哪个索引器上？"
