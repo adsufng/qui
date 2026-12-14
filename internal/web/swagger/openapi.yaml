@@ -9268,8 +9268,8 @@ paths:
           required: true
           schema:
             type: string
-            enum: [menu, notice, search]
-          description: Where the report starts.
+            enum: [menu, notice, search, backup]
+          description: Where the report starts. Use backup for both backups and restores.
         - name: instanceId
           in: query
           required: false
@@ -9351,7 +9351,20 @@ paths:
               properties:
                 report:
                   type: string
-                  description: The report as JSON, with submissionId, text, startedFrom, the facts, browser, failedRequests, logs, and for a search search, matchPolicy, and searchScope.
+                  contentMediaType: application/json
+                  contentSchema:
+                    type: object
+                    required: [startedFrom]
+                    properties:
+                      startedFrom:
+                        type: string
+                        enum: [menu, notice, search, backup]
+                      backup:
+                        $ref: '#/components/schemas/ProblemReportBackup'
+                  description: >-
+                    The report as JSON, with submissionId, text, startedFrom, the facts, browser, failedRequests and logs.
+                    A search can include search, matchPolicy and searchScope. Only reports started from backup can include
+                    the optional backup or restore summary in backup.
                 image:
                   type: string
                   format: binary
@@ -14041,6 +14054,44 @@ components:
             Whether Problem reports are on in Settings, as PUT /api/problem-reports/enabled saved it. A new install
             reads as on. While it is false, the facts, Send and sign-in routes answer 403 with reports_off.
 
+    ProblemReportBackup:
+      type: object
+      description: A backup or restore outcome without archive contents, item names, paths or plans. Omit unknown fields.
+      additionalProperties: false
+      required: [operation, reason]
+      properties:
+        operation:
+          type: string
+          enum: [backup, restore, dryRun]
+        kind:
+          type: string
+          enum: [hourly, daily, weekly, monthly, manual, import]
+        stage:
+          type: string
+          enum: [planning, categories, tags, torrents, settings, storage, manifest]
+        requestedAt:
+          type: string
+          format: date-time
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+        completed:
+          type: integer
+          minimum: 0
+        total:
+          type: integer
+          minimum: 0
+        errors:
+          type: integer
+          minimum: 0
+        partial:
+          type: boolean
+        reason:
+          type: string
+          enum: [permissionDenied, noSpace, timeout, unavailable, missingData, interrupted, planFailed, unknown]
     ProblemReportFacts:
       type: object
       description: What qui's server adds to a Problem report, with every text part cleaned, and the brrbin address that the report goes to

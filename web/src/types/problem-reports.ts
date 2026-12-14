@@ -4,6 +4,7 @@
  */
 
 import type { SystemNotice } from "./app"
+import type { BackupRunKind, RestoreStage } from "./backups"
 import type {
   CrossSeedGazelleLookup,
   CrossSeedGazelleLookupReason,
@@ -39,7 +40,21 @@ export interface ProblemReportSearchScope {
   gazelleSites: { site: string; status: CrossSeedGazelleLookupStatus; reason?: CrossSeedGazelleLookupReason | "disabled" | "no_api_key" }[]
 }
 
-export type ProblemReportStartedFrom = "menu" | "notice" | "search"
+export type ProblemReportStartedFrom = "menu" | "notice" | "search" | "backup"
+
+export interface ProblemReportBackup {
+  operation: "backup" | "restore" | "dryRun"
+  kind?: BackupRunKind
+  stage?: RestoreStage | "settings" | "storage" | "manifest"
+  requestedAt?: string
+  startedAt?: string
+  completedAt?: string
+  completed?: number
+  total?: number
+  errors?: number
+  partial?: boolean
+  reason: "permissionDenied" | "noSpace" | "timeout" | "unavailable" | "missingData" | "interrupted" | "planFailed" | "unknown"
+}
 
 export interface ProblemReportSearch {
   trace?: CrossSeedSearchDecisionTrace
@@ -63,6 +78,7 @@ export type ProblemReportSubject =
   | { startedFrom: "menu" }
   | { startedFrom: "notice"; notice: SystemNotice }
   | { startedFrom: "search"; search: ProblemReportSearchSubject }
+  | { startedFrom: "backup"; backup: ProblemReportBackup }
 
 export type ProblemReportLogScope = "warnings" | "all" | "none"
 
@@ -122,6 +138,7 @@ export interface ProblemReportPayload {
   browser: ProblemReportBrowserFacts
   failedRequests: unknown[]
   logs: { scope: ProblemReportLogScope; lines: string[] }
+  backup?: ProblemReportBackup
   search?: ProblemReportSearch
   matchPolicy?: ProblemReportMatchPolicy
   searchScope?: ProblemReportSearchScope

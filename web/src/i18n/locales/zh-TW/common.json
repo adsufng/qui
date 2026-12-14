@@ -101,7 +101,35 @@
       "title": "搜尋詳情",
       "note": "來自上方的搜尋，每個原因最多包含 5 個被拒絕的發行名稱。"
     },
+    "backup": {
+      "title": "備份或還原詳細資訊",
+      "note": "僅包含執行結果。記錄中可能有相關詳細資訊。",
+      "failed": "備份失敗",
+      "restoreFailed": "還原失敗",
+      "partial": "僅還原了部分內容",
+      "restoreErrors": "還原錯誤",
+      "dryRun": "模擬執行失敗",
+      "stage": "階段",
+      "progress": "已處理 {{completed}} 項，共 {{total}} 項",
+      "counts": "已套用：{{completed}} · 錯誤：{{errors}}",
+      "stages": {
+        "planning": "規劃",
+        "storage": "儲存",
+        "manifest": "備份清單"
+      },
+      "reasons": {
+        "permissionDenied": "權限不足",
+        "noSpace": "磁碟空間不足",
+        "timeout": "請求逾時",
+        "unavailable": "服務無法使用",
+        "missingData": "缺少備份資料",
+        "interrupted": "因重新啟動而中斷",
+        "planFailed": "無法建立還原計畫",
+        "unknown": "原因不明"
+      }
+    },
     "placeholders": {
+      "backup": "備份或還原過程中發生了什麼事？",
       "menu": "發生了什麼？你原本預期是什麼結果？",
       "notice": "發生這件事時你正在做什麼？",
       "search": "你預期符合哪一筆結果，以及在哪個索引器上？"

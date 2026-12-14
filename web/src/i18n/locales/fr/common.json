@@ -102,7 +102,35 @@
       "title": "Détails de la recherche",
       "note": "De la recherche ci-dessus, avec jusqu'à 5 noms de release rejetés pour chaque motif."
     },
+    "backup": {
+      "title": "Détails de la sauvegarde ou de la restauration",
+      "note": "Seul le résultat est inclus. Les journaux peuvent contenir des détails sur l’opération.",
+      "failed": "Échec de la sauvegarde",
+      "restoreFailed": "Échec de la restauration",
+      "partial": "Restauration partielle",
+      "restoreErrors": "Erreurs de restauration",
+      "dryRun": "Échec de la simulation",
+      "stage": "Étape",
+      "progress": "Éléments traités : {{completed}} sur {{total}}",
+      "counts": "Éléments appliqués : {{completed}} · Erreurs : {{errors}}",
+      "stages": {
+        "planning": "Planification",
+        "storage": "Stockage",
+        "manifest": "Manifeste"
+      },
+      "reasons": {
+        "permissionDenied": "Accès refusé",
+        "noSpace": "Espace disque insuffisant",
+        "timeout": "Délai d’attente de la requête dépassé",
+        "unavailable": "Service indisponible",
+        "missingData": "Données de sauvegarde manquantes",
+        "interrupted": "Opération interrompue par un redémarrage",
+        "planFailed": "Impossible de créer le plan de restauration",
+        "unknown": "Cause inconnue"
+      }
+    },
     "placeholders": {
+      "backup": "Que s’est-il passé pendant la sauvegarde ou la restauration ?",
       "menu": "Que s'est-il passé et qu'attendiez-vous ?",
       "notice": "Que faisiez-vous quand cela s'est produit ?",
       "search": "Quelle correspondance attendiez-vous, et sur quel indexeur ?"

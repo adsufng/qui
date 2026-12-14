@@ -55,18 +55,19 @@ func (r *RefusalError) Error() string {
 }
 
 type Report struct {
-	SubmissionID   string     `json:"submissionId"`
-	Text           string     `json:"text"`
-	StartedFrom    string     `json:"startedFrom"`
-	Qui            any        `json:"qui"`
-	Instances      any        `json:"instances"`
-	Notices        any        `json:"notices"`
-	Browser        any        `json:"browser"`
-	FailedRequests any        `json:"failedRequests"`
-	Logs           ReportLogs `json:"logs"`
-	Search         any        `json:"search,omitempty"`
-	MatchPolicy    any        `json:"matchPolicy,omitempty"`
-	SearchScope    any        `json:"searchScope,omitempty"`
+	SubmissionID   string         `json:"submissionId"`
+	Text           string         `json:"text"`
+	StartedFrom    string         `json:"startedFrom"`
+	Qui            any            `json:"qui"`
+	Instances      any            `json:"instances"`
+	Notices        any            `json:"notices"`
+	Browser        any            `json:"browser"`
+	FailedRequests any            `json:"failedRequests"`
+	Logs           ReportLogs     `json:"logs"`
+	Search         any            `json:"search,omitempty"`
+	MatchPolicy    any            `json:"matchPolicy,omitempty"`
+	SearchScope    any            `json:"searchScope,omitempty"`
+	Backup         *BackupSummary `json:"backup,omitempty"`
 }
 
 type ReportLogs struct {
@@ -110,9 +111,9 @@ func validate(report Report, image *Image) error {
 		return fmt.Errorf("%w: the text is required", ErrInvalidRequest)
 	}
 	switch report.StartedFrom {
-	case StartedFromMenu, StartedFromNotice, StartedFromSearch:
+	case StartedFromMenu, StartedFromNotice, StartedFromSearch, StartedFromBackup:
 	default:
-		return fmt.Errorf("%w: startedFrom must be menu, notice or search", ErrInvalidRequest)
+		return fmt.Errorf("%w: startedFrom must be menu, notice, search or backup", ErrInvalidRequest)
 	}
 	switch report.Logs.Scope {
 	case LogScopeWarnings, LogScopeAll, LogScopeNone:
@@ -226,6 +227,9 @@ func cleanReport(c cleaner, report Report) (Report, error) {
 	if report.StartedFrom != StartedFromSearch {
 		report.Search, report.MatchPolicy, report.SearchScope = nil, nil, nil
 	}
+	if report.StartedFrom != StartedFromBackup {
+		report.Backup = nil
+	}
 	lines := make([]string, len(report.Logs.Lines))
 	for i, line := range report.Logs.Lines {
 		lines[i] = c.clean(line)
@@ -256,6 +260,9 @@ func cleanReport(c cleaner, report Report) (Report, error) {
 	var cleaned Report
 	if err := decodeNumbers(body, &cleaned); err != nil {
 		return Report{}, err
+	}
+	if cleaned.Backup != nil && !cleaned.Backup.valid() {
+		return Report{}, fmt.Errorf("%w: invalid backup summary", ErrInvalidRequest)
 	}
 	cleaned.SubmissionID, cleaned.StartedFrom, cleaned.Logs.Scope = report.SubmissionID, report.StartedFrom, report.Logs.Scope
 	cleaned.Logs.Lines = lines

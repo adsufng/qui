@@ -18,7 +18,7 @@ export interface FactRow {
   lines?: string[]
 }
 
-export type SubjectReport = Pick<ProblemReportPayload, "startedFrom" | "notices" | "search" | "matchPolicy" | "searchScope">
+export type SubjectReport = Pick<ProblemReportPayload, "startedFrom" | "notices" | "backup" | "search" | "matchPolicy" | "searchScope">
 
 export function subjectReport(subject: ProblemReportSubject, kept: boolean, facts: ProblemReportFacts): SubjectReport {
   switch (subject.startedFrom) {
@@ -28,6 +28,10 @@ export function subjectReport(subject: ProblemReportSubject, kept: boolean, fact
       return kept
         ? { startedFrom: "notice", notices: subjectFirst(facts.notices, subject.notice) }
         : { startedFrom: "menu", notices: facts.notices.filter((notice) => notice.kind !== subject.notice.kind) }
+    case "backup":
+      return kept
+        ? { startedFrom: "backup", notices: facts.notices, backup: subject.backup }
+        : { startedFrom: "menu", notices: facts.notices }
     case "search":
       return {
         startedFrom: "search",

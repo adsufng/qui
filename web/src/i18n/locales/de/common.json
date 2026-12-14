@@ -102,7 +102,35 @@
       "title": "Suchdetails",
       "note": "Aus der Suche oben, mit bis zu 5 abgelehnten Release-Namen je Grund."
     },
+    "backup": {
+      "title": "Details zur Sicherung oder Wiederherstellung",
+      "note": "Nur das Ergebnis wird übermittelt. Die Protokolle können weitere Angaben dazu enthalten.",
+      "failed": "Sicherung fehlgeschlagen",
+      "restoreFailed": "Wiederherstellung fehlgeschlagen",
+      "partial": "Teilweise wiederhergestellt",
+      "restoreErrors": "Fehler bei der Wiederherstellung",
+      "dryRun": "Probelauf fehlgeschlagen",
+      "stage": "Phase",
+      "progress": "Verarbeitet: {{completed}} von {{total}}",
+      "counts": "Angewendet: {{completed}} · Fehler: {{errors}}",
+      "stages": {
+        "planning": "Planung",
+        "storage": "Speicher",
+        "manifest": "Backup-Manifest"
+      },
+      "reasons": {
+        "permissionDenied": "Zugriff verweigert",
+        "noSpace": "Nicht genügend Speicherplatz auf dem Datenträger",
+        "timeout": "Zeitüberschreitung bei der Anfrage",
+        "unavailable": "Dienst nicht verfügbar",
+        "missingData": "Sicherungsdaten fehlen",
+        "interrupted": "Durch einen Neustart unterbrochen",
+        "planFailed": "Wiederherstellungsplan konnte nicht erstellt werden",
+        "unknown": "Unbekannte Ursache"
+      }
+    },
     "placeholders": {
+      "backup": "Was ist bei der Sicherung oder Wiederherstellung passiert?",
       "menu": "Was ist passiert und was hast du erwartet?",
       "notice": "Was hast du getan, als das passiert ist?",
       "search": "Welchen Treffer hast du erwartet und auf welchem Indexer?"

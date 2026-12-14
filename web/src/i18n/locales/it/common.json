@@ -102,7 +102,35 @@
       "title": "Dettagli della ricerca",
       "note": "Dalla ricerca qui sopra, con fino a 5 nomi di release scartati per ogni motivo."
     },
+    "backup": {
+      "title": "Dettagli del backup o del ripristino",
+      "note": "Viene incluso solo l’esito. I log potrebbero contenere dettagli sull’operazione.",
+      "failed": "Backup non riuscito",
+      "restoreFailed": "Ripristino non riuscito",
+      "partial": "Ripristino parziale",
+      "restoreErrors": "Errori di ripristino",
+      "dryRun": "Simulazione non riuscita",
+      "stage": "Fase",
+      "progress": "Elementi elaborati: {{completed}} su {{total}}",
+      "counts": "Elementi applicati: {{completed}} · Errori: {{errors}}",
+      "stages": {
+        "planning": "Pianificazione",
+        "storage": "Archiviazione",
+        "manifest": "Manifest del backup"
+      },
+      "reasons": {
+        "permissionDenied": "Permesso negato",
+        "noSpace": "Spazio su disco insufficiente",
+        "timeout": "Tempo di attesa per la richiesta scaduto",
+        "unavailable": "Servizio non disponibile",
+        "missingData": "Dati del backup mancanti",
+        "interrupted": "Operazione interrotta da un riavvio",
+        "planFailed": "Impossibile creare il piano di ripristino",
+        "unknown": "Motivo sconosciuto"
+      }
+    },
     "placeholders": {
+      "backup": "Cosa è successo durante il backup o il ripristino?",
       "menu": "Cosa è successo e cosa ti aspettavi?",
       "notice": "Cosa stavi facendo quando è successo?",
       "search": "Quale corrispondenza ti aspettavi e su quale indexer?"

@@ -102,7 +102,35 @@
       "title": "Detalls de la cerca",
       "note": "De la cerca de dalt, amb fins a 5 noms de llançament rebutjats per a cada motiu."
     },
+    "backup": {
+      "title": "Detalls de la còpia de seguretat o de la restauració",
+      "note": "Només s’hi inclou el resultat. Els registres poden contenir detalls de l’operació.",
+      "failed": "Ha fallat la còpia de seguretat",
+      "restoreFailed": "Ha fallat la restauració",
+      "partial": "Restauració parcial",
+      "restoreErrors": "Errors de restauració",
+      "dryRun": "Ha fallat l’execució de prova",
+      "stage": "Fase",
+      "progress": "Elements processats: {{completed}} de {{total}}",
+      "counts": "Elements aplicats: {{completed}} · Errors: {{errors}}",
+      "stages": {
+        "planning": "Planificació",
+        "storage": "Emmagatzematge",
+        "manifest": "Manifest de la còpia de seguretat"
+      },
+      "reasons": {
+        "permissionDenied": "Permís denegat",
+        "noSpace": "No hi ha prou espai al disc",
+        "timeout": "S’ha esgotat el temps d’espera de la sol·licitud",
+        "unavailable": "Servei no disponible",
+        "missingData": "Falten dades de la còpia de seguretat",
+        "interrupted": "Un reinici ha interromput l’operació",
+        "planFailed": "No s’ha pogut crear el pla de restauració",
+        "unknown": "Motiu desconegut"
+      }
+    },
     "placeholders": {
+      "backup": "Què ha passat durant la còpia de seguretat o la restauració?",
       "menu": "Què ha passat i què esperaves?",
       "notice": "Què estaves fent quan ha passat això?",
       "search": "Quina coincidència esperaves i en quin indexador?"

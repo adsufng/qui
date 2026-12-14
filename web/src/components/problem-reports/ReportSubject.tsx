@@ -14,7 +14,7 @@ import { useDateTimeFormatters } from "@/hooks/useDateTimeFormatters"
 import { useSystemNoticeDescription } from "@/hooks/useSystemNoticeDescription"
 import { formatRelativeTime } from "@/lib/dateTimeUtils"
 import { cn } from "@/lib/utils"
-import type { ProblemReportFacts, ProblemReportSearchSubject, ProblemReportSubject, SystemNotice } from "@/types"
+import type { ProblemReportBackup, ProblemReportFacts, ProblemReportSearchSubject, ProblemReportSubject, SystemNotice } from "@/types"
 
 export function CauseBox({ value, copyLabel, scroll }: { value: string; copyLabel: string; scroll?: boolean }) {
   return (
@@ -48,9 +48,49 @@ export function SubjectBlock({ subject, kept, facts }: { subject: ProblemReportS
       return null
     case "notice":
       return <NoticeSubject notice={subject.notice} cause={facts?.notices.find((notice) => notice.kind === subject.notice.kind)?.cause ?? subject.notice.cause} kept={kept} />
+    case "backup":
+      return kept ? <BackupSubject backup={subject.backup} /> : null
     case "search":
       return <SearchSubject search={subject.search} />
   }
+}
+
+function BackupSubject({ backup }: { backup: ProblemReportBackup }) {
+  const { t } = useTranslation("common")
+  const { formatISOTimestamp } = useDateTimeFormatters()
+  const { operation, kind, stage, requestedAt, startedAt, completedAt, completed, errors, partial } = backup
+  const unknown = t("status.unknown")
+  let title = t("problemReports.backup.restoreErrors")
+  if (operation === "backup") title = t("problemReports.backup.failed")
+  else if (operation === "dryRun") title = t("problemReports.backup.dryRun")
+  else if (partial) title = t("problemReports.backup.partial")
+  else if (partial === false || stage === "planning") title = t("problemReports.backup.restoreFailed")
+
+  const stages = {
+    planning: t("problemReports.backup.stages.planning"),
+    categories: t("instances:backups.restore.categories"),
+    tags: t("instances:backups.restore.tags"),
+    torrents: t("instances:backups.restore.torrents"),
+    settings: t("nav.settings"),
+    storage: t("problemReports.backup.stages.storage"),
+    manifest: t("problemReports.backup.stages.manifest"),
+  }
+  const stageLabel = stage ? stages[stage] : unknown
+
+  return (
+    <div className="space-y-1 break-words text-xs text-muted-foreground">
+      <p className="text-13 font-medium text-foreground">
+        {title}{kind && ` · ${t(`instances:backups.runKinds.${kind}`)}`}
+      </p>
+      <p>{t("problemReports.backup.stage")}: {stageLabel} · {t(`problemReports.backup.reasons.${backup.reason}`)}</p>
+      <p>{operation === "backup"
+        ? t("problemReports.backup.progress", { completed: completed ?? unknown, total: backup.total ?? unknown })
+        : t("problemReports.backup.counts", { completed: completed ?? unknown, errors: errors ?? unknown })}</p>
+      {requestedAt && <p>{t("instances:backups.history.table.requested")}: {formatISOTimestamp(requestedAt)}</p>}
+      <p>{t("problemReports.facts.started")}: {startedAt ? formatISOTimestamp(startedAt) : unknown}</p>
+      <p>{t("instances:backups.history.table.completed")}: {completedAt ? formatISOTimestamp(completedAt) : unknown}</p>
+    </div>
+  )
 }
 
 function NoticeSubject({ notice, cause, kept }: { notice: SystemNotice; cause: string; kept: boolean }) {
@@ -99,6 +139,9 @@ export interface SubjectPartProps {
 
 function usePartText(subject: ProblemReportSubject) {
   const { t } = useTranslation("common")
+  if (subject.startedFrom === "backup") {
+    return { id: "problem-report-backup", title: t("problemReports.backup.title"), note: t("problemReports.backup.note") }
+  }
   return subject.startedFrom === "search"
     ? { id: "problem-report-breakdown", title: t("problemReports.breakdown.title"), note: t("problemReports.breakdown.note") }
     : { id: "problem-report-notice", title: t("problemReports.subject.notice"), note: t("problemReports.subject.noticeNote") }
@@ -144,6 +187,7 @@ export function SubjectToggle(props: SubjectPartProps) {
         <KeepSwitch {...props} />
         {breakdown !== undefined && <Disclose open={open && props.kept} onClick={() => setOpen(!open)} label={t("problemReports.view")} disabled={!props.kept} />}
       </div>
+      {props.subject.startedFrom === "backup" && <p className="text-xs text-muted-foreground">{t("problemReports.backup.note")}</p>}
       {breakdown !== undefined && open && props.kept && <CauseBox value={breakdown} copyLabel={t("problemReports.breakdown.title")} scroll />}
     </>
   )

@@ -107,7 +107,35 @@
       "title": "Podrobnosti hledání",
       "note": "Z hledání výše, s nejvýše 5 odmítnutými názvy vydání pro každý důvod."
     },
+    "backup": {
+      "title": "Podrobnosti o zálohování nebo obnově",
+      "note": "Přiloží se pouze výsledek. Protokoly mohou obsahovat související podrobnosti.",
+      "failed": "Zálohování selhalo",
+      "restoreFailed": "Obnova selhala",
+      "partial": "Částečná obnova",
+      "restoreErrors": "Chyby při obnově",
+      "dryRun": "Simulace selhala",
+      "stage": "Fáze",
+      "progress": "Zpracováno: {{completed}} z {{total}}",
+      "counts": "Použito: {{completed}} · Chyby: {{errors}}",
+      "stages": {
+        "planning": "Plánování",
+        "storage": "Úložiště",
+        "manifest": "Manifest zálohy"
+      },
+      "reasons": {
+        "permissionDenied": "Přístup odepřen",
+        "noSpace": "Nedostatek místa na disku",
+        "timeout": "Vypršel časový limit požadavku",
+        "unavailable": "Služba není dostupná",
+        "missingData": "Chybí data zálohy",
+        "interrupted": "Operaci přerušil restart",
+        "planFailed": "Nepodařilo se vytvořit plán obnovy",
+        "unknown": "Neznámá příčina"
+      }
+    },
     "placeholders": {
+      "backup": "Co se stalo během zálohování nebo obnovy?",
       "menu": "Co se stalo a co jste očekávali?",
       "notice": "Co jste dělali, když se to stalo?",
       "search": "Jakou shodu jste očekávali a na kterém indexeru?"

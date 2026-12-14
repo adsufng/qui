@@ -530,6 +530,35 @@ func TestProblemReportSearch(t *testing.T) {
 	assert.Len(t, search["gazelleLookups"], 1)
 }
 
+func TestProblemReportBackup(t *testing.T) {
+	rig := newReportRig(t, reportRigOptions{})
+	status, facts := rig.facts("startedFrom=backup")
+	require.Equal(t, http.StatusOK, status)
+	summary := map[string]any{
+		"operation": "restore", "stage": "torrents", "reason": "missingData",
+		"completed": 2.0, "total": 3.0, "errors": 1.0, "partial": true,
+	}
+	report := menuReport("Restore stopped early", facts, "none", nil)
+	report["startedFrom"] = "backup"
+	report["backup"] = map[string]any{"operation": "restore", "reason": "private error"}
+	status, _ = rig.send(report, nil)
+	require.Equal(t, http.StatusBadRequest, status)
+	assert.Empty(t, rig.fake.Requests())
+
+	report["backup"] = summary
+	summary["plan"] = map[string]any{"target": "private"}
+	status, _ = rig.send(report, nil)
+	require.Equal(t, http.StatusCreated, status)
+	delete(summary, "plan")
+	assert.Equal(t, summary, rig.sentReport()["backup"])
+
+	rig = newReportRig(t, reportRigOptions{})
+	report["startedFrom"] = "menu"
+	status, _ = rig.send(report, nil)
+	require.Equal(t, http.StatusCreated, status)
+	assert.NotContains(t, rig.sentReport(), "backup")
+}
+
 func TestProblemReportSendOneReportPerSubmission(t *testing.T) {
 	rig := newReportRig(t, reportRigOptions{})
 	_, facts := rig.facts("startedFrom=menu")

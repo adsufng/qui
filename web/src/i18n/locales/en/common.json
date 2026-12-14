@@ -102,7 +102,35 @@
       "title": "Search details",
       "note": "From the search above, with up to 5 rejected release names for each reason."
     },
+    "backup": {
+      "title": "Backup or restore details",
+      "note": "Only the outcome is included. Logs may contain related details.",
+      "failed": "Backup failed",
+      "restoreFailed": "Restore failed",
+      "partial": "Partial restore",
+      "restoreErrors": "Restore errors",
+      "dryRun": "Dry run failed",
+      "stage": "Stage",
+      "progress": "Processed: {{completed}} of {{total}}",
+      "counts": "Applied: {{completed}} · Errors: {{errors}}",
+      "stages": {
+        "planning": "Planning",
+        "storage": "Storage",
+        "manifest": "Manifest"
+      },
+      "reasons": {
+        "permissionDenied": "Permission denied",
+        "noSpace": "Not enough disk space",
+        "timeout": "Request timed out",
+        "unavailable": "Service unavailable",
+        "missingData": "Backup data missing",
+        "interrupted": "Interrupted by a restart",
+        "planFailed": "Could not build the restore plan",
+        "unknown": "Unknown reason"
+      }
+    },
     "placeholders": {
+      "backup": "What happened during the backup or restore?",
       "menu": "What happened, and what did you expect?",
       "notice": "What were you doing when this happened?",
       "search": "Which match did you expect, and on which indexer?"

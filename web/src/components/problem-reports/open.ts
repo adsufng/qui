@@ -25,7 +25,17 @@ function setState(next: ProblemReportOpenState) {
   for (const listener of listeners) listener()
 }
 
-export function openProblemReport(subject: ProblemReportSubject = { startedFrom: "menu" }) {
+let reportTrigger: HTMLElement | undefined
+
+export function restoreReportFocus(event: Event) {
+  if (!reportTrigger || state.open) return
+  event.preventDefault()
+  reportTrigger.focus({ preventScroll: true })
+  reportTrigger = undefined
+}
+
+export function openProblemReport(subject: ProblemReportSubject = { startedFrom: "menu" }, trigger?: HTMLElement) {
+  reportTrigger = trigger
   if (subject.startedFrom === "search") updateProblemReportDraft({ logScope: "all" })
   markFeatureNoticeSeen("problem-reports")
   setState({ open: true, subject, view: "compose" })

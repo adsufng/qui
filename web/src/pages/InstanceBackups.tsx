@@ -4,7 +4,7 @@
  */
 
 import { Link } from "@tanstack/react-router"
-import { ArrowDownToLine, ChevronLeft, ChevronRight, CircleHelp, CircleX, Download, FileText, HardDrive, ListChecks, Save, Trash, Undo2 } from "lucide-react"
+import { ArrowDownToLine, ChevronLeft, ChevronRight, CircleHelp, CircleX, Download, FileText, HardDrive, ListChecks, MessageSquareWarning, Save, Trash, Undo2 } from "lucide-react"
 import type { ChangeEvent } from "react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
@@ -26,6 +26,8 @@ import { ResponsiveDialog } from "@/components/kit/ResponsiveDialog"
 import { usePendingIds } from "@/components/kit/use-pending-ids"
 import { Page } from "@/components/layout/Page"
 import { BackupsPending } from "@/components/layout/PendingPages"
+import { backupFailure, restoreFailure, restorePlanFailure } from "@/components/problem-reports/backup-subject"
+import { openProblemReport } from "@/components/problem-reports/open"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
@@ -76,6 +78,7 @@ import {
 import { useInstanceCapabilities } from "@/hooks/useInstanceCapabilities"
 import { useInstances } from "@/hooks/useInstances"
 import { resolveInstanceSelection, usePersistedInstanceSelection } from "@/hooks/usePersistedInstanceSelection"
+import { useProblemReportsAvailable } from "@/hooks/useProblemReportsAvailable"
 import { api, APIError } from "@/lib/api"
 import {
   formatChangeValue,
@@ -92,6 +95,7 @@ import type {
   BackupRunKind,
   BackupRunStatus,
   BackupRunsResponse,
+  ProblemReportBackup,
   RestoreDiffChange,
   RestoreMode,
   RestorePlan,
@@ -149,7 +153,35 @@ const SCHEDULE_CADENCES = [
   { kind: "monthly", enabled: "monthlyEnabled", keep: "keepMonthly" },
 ] as const
 
+function BackupReportButton({ summary, icon }: { summary?: ProblemReportBackup; icon?: boolean }) {
+  const { t } = useTranslation("instances")
+  if (!summary) return null
+
+  const label = t("common:problemReports.reportThis")
+  const button = (
+    <Button
+      type="button"
+      variant="ghost"
+      size={icon ? "icon" : "xs"}
+      aria-label={label}
+      aria-haspopup="dialog"
+      onClick={event => openProblemReport({ startedFrom: "backup", backup: summary }, event.currentTarget)}
+    >
+      <MessageSquareWarning className="size-4" />
+      {!icon && label}
+    </Button>
+  )
+  if (!icon) return button
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{button}</TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  )
+}
+
 export function InstanceBackups() {
+  const reportsAvailable = useProblemReportsAvailable()
   const { t } = useTranslation("instances")
   const { instances, isLoading: instancesLoading } = useInstances()
   const [selectedInstanceId, setSelectedInstanceId] = usePersistedInstanceSelection("backups")
@@ -284,8 +316,8 @@ export function InstanceBackups() {
   const [restoreAutoResume, setRestoreAutoResume] = useState(true)
   const [restorePlan, setRestorePlan] = useState<RestorePlan | null>(null)
   const [restorePlanLoading, setRestorePlanLoading] = useState(false)
-  const [restorePlanError, setRestorePlanError] = useState<string | null>(null)
-  const [restoreResult, setRestoreResult] = useState<RestoreResult | null>(null)
+  const [restorePlanError, setRestorePlanError] = useState<{ message: string; report?: ProblemReportBackup } | null>(null)
+  const [restoreResult, setRestoreResult] = useState<(RestoreResult & { report?: ProblemReportBackup }) | null>(null)
   const [restoreExcludedHashes, setRestoreExcludedHashes] = useState<string[]>([])
   const [restoreConfirmOpen, setRestoreConfirmOpen] = useState(false)
 
@@ -666,6 +698,7 @@ export function InstanceBackups() {
     options?: { reset?: boolean }
   ) => {
     const reqId = ++restorePlanReqRef.current
+    const startedAt = new Date().toISOString()
     setRestorePlanLoading(true)
     setRestorePlanError(null)
     if (options?.reset) {
@@ -678,7 +711,8 @@ export function InstanceBackups() {
     } catch (error) {
       if (reqId !== restorePlanReqRef.current) return
       const message = error instanceof Error ? error.message : t("backups.restore.failedToLoadPlan")
-      setRestorePlanError(message)
+      const report = error instanceof APIError && error.status === 409 ? undefined : restorePlanFailure(error, startedAt)
+      setRestorePlanError({ message, report })
     } finally {
       if (reqId === restorePlanReqRef.current) {
         setRestorePlanLoading(false)
@@ -728,6 +762,7 @@ export function InstanceBackups() {
   const handleExecuteRestore = async () => {
     if (!restoreTargetRun) return
     const reqId = restorePlanReqRef.current
+    const startedAt = new Date().toISOString()
     try {
       const result = await executeRestore.mutateAsync({
         runId: restoreTargetRun.id,
@@ -739,7 +774,7 @@ export function InstanceBackups() {
         autoResumeVerified: restoreSkipHashCheck ? restoreAutoResume : false,
       })
       if (reqId === restorePlanReqRef.current) {
-        setRestoreResult(result)
+        setRestoreResult({ ...result, report: restoreFailure(result, startedAt) })
         setRestorePlan(prev => (restoreDryRun ? mergeExcludedRows(result.plan, prev, restoreExcludedHashes) : null))
         setRestorePlanError(null)
       }
@@ -779,6 +814,13 @@ export function InstanceBackups() {
   }
 
   const restoreCounts = restoreResult ? getRestoreSummaryCounts(restoreResult) : null
+  const canReportRestore = reportsAvailable && !restorePlanLoading && !executeRestore.isPending && !runningRestore
+  const planError = restorePlanError && (
+    <div className="flex flex-wrap items-center gap-2">
+      <p className="text-sm text-destructive">{restorePlanError.message}</p>
+      {canReportRestore && <BackupReportButton summary={restorePlanError.report} />}
+    </div>
+  )
 
   const instancePicker = hasSupportedInstances && (
     <Select
@@ -1163,7 +1205,10 @@ export function InstanceBackups() {
               ) : null}
               {restoreResult.errors?.length ? (
                 <div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 space-y-1 text-sm text-destructive">
-                  <p className="font-medium">{t("backups.restore.errors")}</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-medium">{t("backups.restore.errors")}</p>
+                    {canReportRestore && <BackupReportButton summary={restoreResult.report} />}
+                  </div>
                   <ul className="list-disc pl-5 space-y-1">
                     {restoreResult.errors.map((errorItem, index) => (
                       <li key={`restore-error-${index}`}>
@@ -1186,13 +1231,9 @@ export function InstanceBackups() {
                 ) : null}
                 <ListPlaceholder rows={4} />
               </div>
-            ) : !restorePlan && restorePlanError ? (
-              <p className="text-sm text-destructive">{restorePlanError}</p>
-            ) : restorePlan ? (
+            ) : !restorePlan && planError ? planError : restorePlan ? (
               <div className={cn("space-y-6 transition-opacity", restorePlanLoading && "opacity-60")} aria-busy={restorePlanLoading}>
-                {restorePlanError ? (
-                  <p className="text-sm text-destructive">{restorePlanError}</p>
-                ) : null}
+                {planError}
 
                 {restoreExcludedHashes.length > 0 ? (
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-muted-foreground/40 bg-muted/20 px-3 py-2">
@@ -1639,6 +1680,9 @@ export function InstanceBackups() {
                         <TableCell className="text-right">{formatBytes(run.totalBytes)}</TableCell>
                         <TableCell pinEnd>
                           <div className="flex justify-end gap-2">
+                            {reportsAvailable && !busy && !runsStale && run.status === "failed" && (
+                              <BackupReportButton summary={backupFailure(run)} icon />
+                            )}
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <Button

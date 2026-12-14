@@ -101,7 +101,35 @@
       "title": "搜索详情",
       "note": "来自上方的搜索，每个原因最多包含 5 个被拒绝的发布名称。"
     },
+    "backup": {
+      "title": "备份或恢复详情",
+      "note": "仅包含操作结果。日志中可能有相关详情。",
+      "failed": "备份失败",
+      "restoreFailed": "恢复失败",
+      "partial": "仅恢复了部分内容",
+      "restoreErrors": "恢复错误",
+      "dryRun": "模拟运行失败",
+      "stage": "阶段",
+      "progress": "已处理 {{completed}} 项，共 {{total}} 项",
+      "counts": "已应用：{{completed}} · 错误：{{errors}}",
+      "stages": {
+        "planning": "制定计划",
+        "storage": "存储",
+        "manifest": "备份清单"
+      },
+      "reasons": {
+        "permissionDenied": "权限不足",
+        "noSpace": "磁盘空间不足",
+        "timeout": "请求超时",
+        "unavailable": "服务不可用",
+        "missingData": "备份数据缺失",
+        "interrupted": "因重启而中断",
+        "planFailed": "无法生成恢复计划",
+        "unknown": "原因未知"
+      }
+    },
     "placeholders": {
+      "backup": "备份或恢复过程中发生了什么？",
       "menu": "发生了什么？你原本预期是什么结果？",
       "notice": "发生这件事时你正在做什么？",
       "search": "你预期匹配哪条结果，以及在哪个索引器上？"

@@ -21,7 +21,7 @@ import {
 import { FactsPlaceholder } from "@/components/kit/Placeholder"
 import { ResponsiveDialog } from "@/components/kit/ResponsiveDialog"
 import { problemReportFactsQuery, useWarmProblemReport } from "@/components/problem-reports/facts"
-import { closeProblemReport, openProblemReport, showProblemReportView, useProblemReportOpenState } from "@/components/problem-reports/open"
+import { closeProblemReport, openProblemReport, restoreReportFocus, showProblemReportView, useProblemReportOpenState } from "@/components/problem-reports/open"
 import { Refusal, ReportsOffNotice } from "@/components/problem-reports/Refusal"
 import { isReportsOff, refreshWhenReportsOff } from "@/components/problem-reports/reports-off"
 import { useReportImage } from "@/components/problem-reports/report-image"
@@ -138,7 +138,9 @@ function ProblemReportComposerDialog({ open, subject, sent, wide }: { open: bool
   const queryClient = useQueryClient()
   const { text, logScope, attempt } = useProblemReportDraft()
   const [browser] = useState(browserFacts)
-  const [failed] = useState(failedRequests)
+  const [failed] = useState(() => subject.startedFrom === "backup"
+    ? failedRequests().filter(request => !request.path.includes("/backups/"))
+    : failedRequests())
   const [subjectKept, setSubjectKept] = useState(true)
   const [uploaded, setUploaded] = useState(0)
   const textRef = useRef<HTMLTextAreaElement>(null)
@@ -227,6 +229,7 @@ function ProblemReportComposerDialog({ open, subject, sent, wide }: { open: bool
       bodyScroll={wide && !sent ? "none" : "auto"}
       open={open}
       onOpenChange={(next) => !next && closeProblemReport()}
+      onCloseAutoFocus={restoreReportFocus}
       headerStart={<MessageSquareWarning className="size-4 shrink-0 text-muted-foreground" />}
       title={sent ? t("problemReports.sentReports.title") : t("problemReports.reportProblem")}
       description={sent ? t("problemReports.sentReports.subtitle") : t("problemReports.subtitle")}

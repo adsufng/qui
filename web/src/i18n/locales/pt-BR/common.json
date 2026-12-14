@@ -102,7 +102,35 @@
       "title": "Detalhes da busca",
       "note": "Da busca acima, com até 5 nomes de release rejeitados para cada motivo."
     },
+    "backup": {
+      "title": "Detalhes do backup ou da restauração",
+      "note": "Apenas o resultado é incluído. Os logs podem conter detalhes da operação.",
+      "failed": "Falha no backup",
+      "restoreFailed": "Falha na restauração",
+      "partial": "Restauração parcial",
+      "restoreErrors": "Erros na restauração",
+      "dryRun": "Falha na simulação",
+      "stage": "Etapa",
+      "progress": "Itens processados: {{completed}} de {{total}}",
+      "counts": "Itens aplicados: {{completed}} · Erros: {{errors}}",
+      "stages": {
+        "planning": "Planejamento",
+        "storage": "Armazenamento",
+        "manifest": "Manifesto"
+      },
+      "reasons": {
+        "permissionDenied": "Permissão negada",
+        "noSpace": "Espaço insuficiente em disco",
+        "timeout": "Tempo limite da solicitação excedido",
+        "unavailable": "Serviço indisponível",
+        "missingData": "Faltam dados do backup",
+        "interrupted": "Operação interrompida por uma reinicialização",
+        "planFailed": "Não foi possível criar o plano de restauração",
+        "unknown": "Motivo desconhecido"
+      }
+    },
     "placeholders": {
+      "backup": "O que aconteceu durante o backup ou a restauração?",
       "menu": "O que aconteceu e o que você esperava?",
       "notice": "O que você estava fazendo quando isso aconteceu?",
       "search": "Qual correspondência você esperava e em qual indexador?"
